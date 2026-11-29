@@ -4,6 +4,8 @@
 // viewer and the public site's (Q13), so it needs nothing of the extension.
 export const FORMAT = "save-my-chat/0";
 const ROLES = { User: "user", Assistant: "assistant", System: "system", Tool: "tool" };
+// a message with no text on the page, as core/markdown.js writes it
+const BLANK = /^\*\(no text on the page: (\w+)\)\*$/;
 const SECTION = /^## (User|Assistant|System|Tool)(?: \((.*)\))?$/;
 
 export function fromJson(text) {
@@ -44,7 +46,11 @@ export function fromMarkdown(text) {
 		source: { reader: head.reader, service: head.service, url: head.url },
 		title: head.title,
 		savedAt: head.saved,
-		turns: turns.map(({ text, ...t }) => ({ ...t, text: text.join("\n").trim() })),
+		turns: turns.map(({ text, ...t }) => {
+			const body = text.join("\n").trim();
+			const blank = BLANK.exec(body);
+			return blank ? { ...t, text: "", blank: blank[1] } : { ...t, text: body };
+		}),
 	};
 	check(c);
 	return c;

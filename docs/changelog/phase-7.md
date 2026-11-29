@@ -100,3 +100,17 @@ what we have to be done by list of chats we want to support."
 **Decision:** for today (2026-11-28) Cleo merges the pull requests `development` → `master`
 itself once their checks pass, each merge a release; after each session in the browser the
 tabs it opened are closed. Everything else as before, Sett asked only when needed.
+
+
+## 2026-11-29, blanks kept in the saves (the chat, word for word)
+
+Sett asked for Cleo's view of the blanks met in chats of many services; Cleo found the
+saves left out every message with no text, and offered to keep them, and to look at the
+two places of the long ChatGPT chat.
+
+> Start from settling, then quick read of page. I'm still at work, so I can't look there on my own
+
+**Decision:** a message with no text that stands where a question follows a question (or an
+answer an answer) is kept as a blank (`turns[].blank`: what the page held there), shown in
+the viewer and written in the Markdown; the popup counts them. Then the two places of the
+long chat looked at live, their structure only.

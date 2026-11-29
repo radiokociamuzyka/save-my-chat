@@ -129,3 +129,8 @@ point was added.
   warning "older messages came without meeting the newer ones" (one window, each run).
   Whether gathering, which opens such a chat in a window of its own, keeps it in front for
   17 minutes. Not tried on DeepSeek's long chats with these changes.
+
+- 2026-11-29, the long ChatGPT chat's questions in a row: 347-348 seen in the page with no
+  answer element between them (ChatGPT's own blank); 496-497 not reached live (the view
+  pulled back to the end), so it may be the gap warning's join. A gate `scroll` that holds
+  its place against a webapp's pull would settle it.

@@ -91,7 +91,40 @@
 	function turn(role, element, extra = {}, exclude = "") {
 		if (!ROLES.includes(role)) throw new Error(`unknown role: ${role}`);
 		const text = typeof element === "string" ? element.trim() : markdown(element, exclude);
-		return { role, text, ...extra };
+		const t = { role, text, ...extra };
+		// what a message without text holds, kept if it stands where a message is missing
+		if (!text && typeof element !== "string")
+			Object.defineProperty(t, "holds", { value: holds(element), enumerable: false, configurable: true });
+		return t;
+	}
+
+	function holds(element) {
+		if (element.querySelector?.("img")) return "image";
+		if (element.querySelector?.("video, audio, canvas, iframe")) return "media";
+		return "nothing";
+	}
+
+	// A message with no text is left out, but where a question follows a question (or an
+	// answer an answer) and it stands between them: there it is kept as a blank, so the file
+	// shows that something stood there and what the page held (Sett, 2026-11-29: blanks in
+	// chats of many services; a save should not hide them).
+	function withBlanks(all) {
+		const turns = [];
+		all.forEach((t, i) => {
+			if (!t) return;
+			if (t.text) {
+				turns.push(t);
+				return;
+			}
+			const before = turns.at(-1);
+			const after = all.slice(i + 1).find((n) => n?.text);
+			if (!before || before.role === t.role || after?.role === t.role) return;
+			const { key, holds: inside } = t;
+			const blank = { ...t, text: "", blank: t.blank || inside || "nothing" };
+			if (key) Object.defineProperty(blank, "key", { value: key, enumerable: false });
+			turns.push(blank);
+		});
+		return turns;
 	}
 
 	// ---- selector sets ------------------------------------------------------
@@ -181,7 +214,7 @@
 	}
 
 	function conversation(reader, read, url, now = new Date()) {
-		const turns = (read.turns || []).filter((t) => t?.text);
+		const turns = withBlanks(read.turns || []);
 		return {
 			format: FORMAT,
 			// a reader may name the conversation's own address (AI Mode: its thread's, the
@@ -233,6 +266,11 @@
 		if (talk.length && talk[0].role !== "user") found.push("It starts with an answer: the order may be wrong.");
 		if (talk.length && talk.at(-1).role !== "assistant")
 			found.push("It ends with a question: its answer is missing or still being written.");
+		const blanks = talk.flatMap((t, i) => (t.blank ? [i + 1] : []));
+		if (blanks.length)
+			found.push(
+				`${of(blanks.length, "message")} with no text on the page, kept as blank at ${blanks.join(", ")}: an image, a stopped or failed answer, or a selector out of date.`,
+			);
 		const twice = talk.flatMap((t, i) => (i && talk[i - 1].role === t.role ? [i] : []));
 		if (twice.length)
 			found.push(
@@ -503,6 +541,9 @@
 
 	// a message's identity: the page's id when the reader gives one, else its role and text
 	const keyOf = (t) => (t.key ? `#${t.key}` : `${t.role}\u0000${t.text}`);
+	// a message without text and without the page's id is not known again: every such one
+	// would be the same
+	const knowable = (t) => Boolean(t.key || t.text);
 
 	// older: the window just read, in page order; kept: what is kept, oldest first.
 	// The window meets what is kept at its first message already kept - not only at the
@@ -515,7 +556,7 @@
 			kept.push(...older);
 			return { added: older.length, met: true };
 		}
-		const known = new Map(kept.map((t, i) => [keyOf(t), i]));
+		const known = new Map(kept.flatMap((t, i) => (knowable(t) ? [[keyOf(t), i]] : [])));
 		// a message kept while its content was not drawn yet (AI Studio keeps every turn in
 		// the page, its content only on screen): the fuller copy replaces it
 		let filled = 0;
@@ -526,8 +567,9 @@
 				filled++;
 			}
 		}
-		const at = older.findIndex((t) => known.has(keyOf(t)));
-		const before = (at >= 0 ? older.slice(0, at) : older).filter((t) => !known.has(keyOf(t)));
+		const has = (t) => knowable(t) && known.has(keyOf(t));
+		const at = older.findIndex(has);
+		const before = (at >= 0 ? older.slice(0, at) : older).filter((t) => !has(t));
 		kept.unshift(...before);
 		return { added: before.length + filled, met: at >= 0 };
 	}

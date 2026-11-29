@@ -34,16 +34,24 @@ before anything is written.
 | `turns[].role` | `user`, `assistant`, `system` or `tool` |
 | `turns[].text` | the message as Markdown |
 | `turns[].author` | optional: the model or person named by the webapp |
+| `turns[].blank` | optional: the message stood in the page with no text, where a question follows a question (or an answer an answer); `text` is then `""` and this says what the page held there: `nothing`, `image`, `media` |
 | `turns[].from` | optional: where a turn came from when not from the page itself, e.g. `"address"` for an AI Mode question taken from `q=` |
 
 A reader may add fields to a turn; tools reading the files ignore what they
 do not know.
 
+A message with no text is left out, but where it stands between a question and a
+question (or an answer and an answer): there it is kept as a blank, so the file shows
+that something stood there. Elsewhere (a chat's start, two empty ones in a row, one
+before its own role) it is left out as before. `blank` is a new optional field and an
+empty `text` was always a string, so files of `save-my-chat/0` read as they did.
+
 ## Markdown
 
 The same conversation as a `.md` file: YAML front matter with the fields
 above, the title as `#`, then one `## User` / `## Assistant` section per
-turn (`## Assistant (GPT-5)` when the author is known).
+turn (`## Assistant (GPT-5)` when the author is known). A blank message is the one line
+`*(no text on the page: nothing)*` (or `image`, `media`), read back as a blank.
 
 Read back (the viewer, `src/viewer/conversation.js`), a section starts at
 such a line after a blank line: a message whose own text holds `## User`

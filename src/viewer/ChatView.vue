@@ -22,7 +22,10 @@ const TAG = { user: "is-link", assistant: "is-success", system: "is-warning", to
 				<span class="tag is-light" :class="TAG[turn.role]">{{ roleName(turn.role) }}</span>
 				<span v-if="turn.author" class="is-size-7 has-text-grey ml-2">{{ turn.author }}</span>
 			</p>
-			<MarkdownText :text="turn.text" />
+			<p v-if="turn.blank && !turn.text" class="has-text-grey is-italic blank">
+				no text on the page{{ turn.blank === "nothing" ? "" : `: ${turn.blank}` }}
+			</p>
+			<MarkdownText v-else :text="turn.text" />
 		</section>
 	</article>
 </template>

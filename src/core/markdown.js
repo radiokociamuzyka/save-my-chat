@@ -23,7 +23,8 @@
 		];
 		const body = c.turns.map((t) => {
 			const who = t.author ? `${LABELS[t.role]} (${t.author})` : LABELS[t.role];
-			return `## ${who}\n\n${t.text}\n`;
+			const text = t.blank && !t.text ? `*(no text on the page: ${t.blank})*` : t.text;
+			return `## ${who}\n\n${text}\n`;
 		});
 		return `${head.join("\n")}\n${body.join("\n")}`;
 	}

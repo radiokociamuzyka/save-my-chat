@@ -21,6 +21,13 @@ const CHAT = {
 };
 
 describe("the viewer: files read back", () => {
+	it("reads a blank message back as a blank", () => {
+		runInThisContext(load.source("core/kit.js"));
+		runInThisContext(load.source("core/markdown.js"));
+		const chat = { ...CHAT, turns: [CHAT.turns[0], { role: "assistant", text: "", blank: "nothing" }, CHAT.turns[2]] };
+		expect(fromMarkdown(globalThis.SaveMyChat.toMarkdown(chat))).toEqual(chat);
+	});
+
 	it("reads the Markdown that core/markdown.js writes into the same conversation", () => {
 		runInThisContext(load.source("core/kit.js"));
 		runInThisContext(load.source("core/markdown.js"));

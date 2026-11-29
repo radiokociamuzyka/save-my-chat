@@ -56,6 +56,35 @@ describe("the unified format", () => {
 		expect(S.validate(c)).toEqual([]);
 	});
 
+	it("keeps a message with no text as a blank where a question follows a question, and says what it held", async () => {
+		const w = load([...KIT, "core/markdown.js"], {
+			html: `<body>
+				<div class="q">First?</div><div class="a"></div>
+				<div class="q">Second?</div><div class="a"><canvas></canvas></div>
+				<div class="q">Third?</div><div class="a">Yes.</div><div class="a"></div>
+			</body>`,
+		});
+		const S = w.SaveMyChat;
+		S.reader({
+			id: "t",
+			name: "T",
+			detect: () => true,
+			read: (doc) => ({ turns: S.turnsBy(doc, { user: ".q", assistant: ".a" }) }),
+		});
+		const c = await S.readPage(w.document, "https://example.com/c", {});
+		expect(c.turns.map((t) => [t.role, t.text, t.blank])).toEqual([
+			["user", "First?", undefined],
+			["assistant", "", "nothing"],
+			["user", "Second?", undefined],
+			["assistant", "", "media"],
+			["user", "Third?", undefined],
+			["assistant", "Yes.", undefined],
+		]);
+		expect(S.validate(c)).toEqual([]);
+		expect(c.warnings[0]).toMatch(/with no text on the page, kept as blank at 2, 4/);
+		expect(S.toMarkdown(c)).toContain("## Assistant\n\n*(no text on the page: nothing)*\n");
+	});
+
 	it("rejects unknown roles", () => {
 		const w = load(KIT);
 		expect(() => w.SaveMyChat.turn("bot", "x")).toThrow(/unknown role/);
