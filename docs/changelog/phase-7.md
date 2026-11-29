@@ -114,3 +114,11 @@ two places of the long ChatGPT chat.
 answer an answer) is kept as a blank (`turns[].blank`: what the page held there), shown in
 the viewer and written in the Markdown; the popup counts them. Then the two places of the
 long chat looked at live, their structure only.
+
+## 2026-11-29, merges handed over again (the chat, word for word)
+
+> Sure Cleo, we remain in yesterday's mood of your autonomy. I'm just returning from work and after spend in freezing weather above half of a day on totally new profession like electricain on building sight I'm tired in bus, but later on I can check all things you made and  close workshop for resting until probably afternoon or even tomorrow. Do as many you can and after that merge PR on your own. Thank you very much
+
+**Decision:** as on 2026-11-28, Cleo goes on with the TODO and merges the pull request
+`development` → `master` itself once its checks pass, the merge a release; tabs it opened
+closed after each session in the browser.

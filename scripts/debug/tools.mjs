@@ -80,7 +80,7 @@ export const TOOLS = [
 	{
 		name: "scroll",
 		description:
-			"Scrolls the box a selector's element sits in (or the element, when it scrolls; default the page) to its top or bottom, or by some pixels, then waits: where it was, where the move left it, and where it is after the wait (scrollTop, scrollHeight, at the top or bottom), with how many elements `count` finds before and after. To watch a webapp load more as it is scrolled.",
+			"Scrolls the box a selector's element sits in (or the element, when it scrolls; default the page) to its top or bottom, or by some pixels, then waits: where it was, where the move left it, and where it is after the wait (scrollTop, scrollHeight, at the top or bottom), with how many elements `count` finds before and after; `hold` keeps the view against a webapp that pulls it to its end, `look` reads what is there then. To watch a webapp load more as it is scrolled.",
 		inputSchema: object(
 			{
 				...tab,
@@ -89,6 +89,16 @@ export const TOOLS = [
 				by: { type: "number", description: "pixels, instead of to (negative: up)" },
 				wait: { type: "number", description: "ms after the move (default 1500, at most 30000)" },
 				count: { type: "string", description: "a selector counted before and after" },
+				hold: {
+					type: "boolean",
+					description:
+						"during the wait, put the view back where the move left it (from the box's end) when the webapp pulls it away; says how often",
+				},
+				look: {
+					type: "string",
+					description: "a selector whose elements are read at the end, as query gives them, the view still held",
+				},
+				limit: { type: "number", description: "how many elements look gives (default 40)" },
 			},
 			["tabId"],
 		),

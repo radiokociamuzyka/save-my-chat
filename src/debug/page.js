@@ -393,15 +393,31 @@
 		atBottom: box.scrollTop + box.clientHeight >= box.scrollHeight - 2,
 	});
 
-	async function scroll({ selector, to = "bottom", by, wait = 1500, count } = {}) {
+	// hold: during the wait the view is put back where the move left it, measured from the
+	// box's end, whenever the webapp pulls it away (ChatGPT pulls a long chat's view to its end
+	// within 300 ms; seen live, 2026-11-29); look: a selector whose elements are read at the end,
+	// as query gives them, while the view is still held.
+	async function scroll({ selector, to = "bottom", by, wait = 1500, count, hold = false, look, limit = 40 } = {}) {
 		const box = boxOf(selector);
 		const counted = () => (count ? document.querySelectorAll(count).length : undefined);
 		const before = { ...where(box), count: counted() };
 		if (by) box.scrollTop += by;
 		else box.scrollTop = to === "top" ? 0 : box.scrollHeight;
 		const moved = where(box);
-		await new Promise((done) => setTimeout(done, Math.min(Number(wait) || 0, 30_000)));
-		return { box: signature(box), before, moved, after: { ...where(box), count: counted() } };
+		const reach = box.scrollHeight - box.scrollTop;
+		const until = Date.now() + Math.min(Number(wait) || 0, 30_000);
+		let pulled = 0;
+		do {
+			await new Promise((done) => setTimeout(done, hold ? 50 : Math.max(0, until - Date.now())));
+			if (hold && Math.abs(box.scrollHeight - box.scrollTop - reach) > box.clientHeight / 2) {
+				box.scrollTop = Math.max(0, box.scrollHeight - reach);
+				pulled++;
+			}
+		} while (Date.now() < until);
+		const seen = { box: signature(box), before, moved, after: { ...where(box), count: counted() } };
+		if (hold) seen.pulled = pulled;
+		if (look) seen.look = query({ selector: look, limit });
+		return seen;
 	}
 
 	// how far a whole read is (kit readWhole), without touching the page

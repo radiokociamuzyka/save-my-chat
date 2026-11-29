@@ -132,5 +132,9 @@ point was added.
 
 - 2026-11-29, the long ChatGPT chat's questions in a row: 347-348 seen in the page with no
   answer element between them (ChatGPT's own blank); 496-497 not reached live (the view
-  pulled back to the end), so it may be the gap warning's join. A gate `scroll` that holds
-  its place against a webapp's pull would settle it.
+  pulled back to the end), so it may be the gap warning's join. Settled with `scroll`'s
+  `hold`: after 496 the page draws a question X missing from the save, and cannot draw what
+  follows it (it jumps to the end). Not verified: what follows X, and how many messages;
+  ChatGPT's share page or its data export might hold them (not tried: a share is outward).
+- 2026-11-29, the long ChatGPT chat's 14 places where a window met nothing kept (the gap
+  warning now names them): only 497 looked at (a real loss); the others unverified.

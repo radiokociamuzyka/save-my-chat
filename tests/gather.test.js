@@ -568,7 +568,7 @@ describe("a long chat read whole, while it scrolls into its past (phase 7)", () 
 		const c = await w.SaveMyChat.readWhole(w.document, w.location.href, {}, { wait: 1, step: 1 });
 		expect(c.turns.map((t) => t.text)).toEqual(["message 2", "message 3", "message 8", "message 9"]);
 		expect(c.warnings).toContain(
-			"Older messages came without meeting the newer ones: some between them may be missing.",
+			"Older messages came without meeting the newer ones before message 3: some between them may be missing.",
 		);
 	});
 

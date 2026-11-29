@@ -126,6 +126,22 @@ describe("the debug gate in a page", () => {
 		expect(seen.after).toMatchObject({ scrollTop: 100, atTop: false, scrollHeight: 1500, count: 4 });
 	});
 
+	it("holds the view where it moved when the webapp pulls it to its end, and looks there", async () => {
+		const w = page();
+		const m = w.document.getElementById("m");
+		m.style.overflowY = "auto";
+		Object.defineProperty(m, "scrollHeight", { get: () => 5000 });
+		Object.defineProperty(m, "clientHeight", { get: () => 300 });
+		let top = 4700;
+		Object.defineProperty(m, "scrollTop", { get: () => top, set: (v) => (top = Math.max(0, v)) });
+		const pull = setInterval(() => (top = 4700), 70); // the webapp: back to the end
+		const seen = await run(w, "scroll", { selector: ".row", by: -3000, wait: 300, hold: true, look: ".row" });
+		clearInterval(pull);
+		expect(seen.moved.scrollTop).toBe(1700);
+		expect(seen.pulled).toBeGreaterThan(0);
+		expect(seen.look.found).toBe(w.document.querySelectorAll(".row").length);
+	});
+
 	it("snapshots the page without its scripts", async () => {
 		const shot = await run(page(), "snapshot");
 		expect(shot.html).toMatch(/^<!doctype html>\n<html>/);

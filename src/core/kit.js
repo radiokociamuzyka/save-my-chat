@@ -605,11 +605,13 @@
 			let box = chatBox(sets, doc);
 			const kept = [];
 			let read;
-			let gap = false;
+			// the messages older ones were put before without meeting them: where a gap may be
+			const gaps = new Set();
 			const take = () => {
 				read = r.read(doc, url, sets);
+				const first = kept[0];
 				const { added, met } = joined(kept, read.turns);
-				gap ||= !met;
+				if (!met && first) gaps.add(first);
 				return added;
 			};
 			// whether what is on screen now shares a message with what is kept
@@ -704,7 +706,12 @@
 			progress.done = true;
 			const c = conversation(r, { ...read, turns: kept }, url);
 			const warnings = suspicions(c.turns);
-			if (gap) warnings.push("Older messages came without meeting the newer ones: some between them may be missing.");
+			if (gaps.size) {
+				const at = c.turns.flatMap((t, i) => (gaps.has(t) ? [i + 1] : []));
+				warnings.push(
+					`Older messages came without meeting the newer ones${at.length ? ` before message ${at.join(", ")}` : ""}: some between them may be missing.`,
+				);
+			}
 			return warnings.length ? { ...c, warnings } : c;
 		}
 		return null;
